@@ -173,8 +173,8 @@ export default function Header({ settings, menu }) {
           </button>
           <SearchBox />
           <nav className="icons" aria-label="Account and cart">
-            <Link href="/reminders" className="icon-btn"><CalendarIcon /><span className="lbl">My Reminders</span></Link>
-            <Link href="/offers" className="icon-btn"><TagIcon /><span className="lbl">Offers</span></Link>
+            <Link href="/reminders" className="icon-btn hide-sm"><CalendarIcon /><span className="lbl">My Reminders</span></Link>
+            <Link href="/offers" className="icon-btn hide-sm"><TagIcon /><span className="lbl">Offers</span></Link>
             <Link href="/cart" className="icon-btn" aria-label={`Cart, ${cart.count} items`}>
               <CartIcon />
               {cart.count > 0 && <span className="count-dot">{cart.count}</span>}
@@ -211,6 +211,8 @@ export default function Header({ settings, menu }) {
               </button>
               {menuOpen === "more" && (
                 <div className="dropdown" role="menu" onClick={(e) => e.stopPropagation()}>
+                  <Link href="/offers" onClick={() => setMenuOpen(null)}>Offers & Coupons</Link>
+                  <Link href="/reminders" onClick={() => setMenuOpen(null)}>My Reminders</Link>
                   <Link href="/pages/about-us" onClick={() => setMenuOpen(null)}>About Us</Link>
                   <Link href="/pages/faq" onClick={() => setMenuOpen(null)}>FAQs</Link>
                   <Link href="/pages/contact-us" onClick={() => setMenuOpen(null)}>Contact Us</Link>

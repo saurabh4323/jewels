@@ -27,6 +27,8 @@ export default function Listing({ title, description, result, bounds, bubbles = 
   const sp = useSearchParams();
   const [min, setMin] = useState(sp.get("min") || "");
   const [max, setMax] = useState(sp.get("max") || "");
+  const [showFilters, setShowFilters] = useState(false);
+  const activeCount = ["min", "max", "instock"].filter((k) => sp.get(k)).length;
 
   const go = (changes) => {
     const p = new URLSearchParams(sp.toString());
@@ -46,8 +48,11 @@ export default function Listing({ title, description, result, bounds, bubbles = 
 
   return (
     <div className="listing">
-      <aside className="filters" aria-label="Filters">
-        <div className="row between"><h3>Filter</h3>
+      <aside className={`filters ${showFilters ? "open" : ""}`} aria-label="Filters">
+        <div className="row between">
+          <button type="button" className="filter-toggle" onClick={() => setShowFilters(!showFilters)} aria-expanded={showFilters}>
+            <h3>Filter{activeCount ? ` (${activeCount})` : ""}</h3><span className="filter-caret">{showFilters ? "▴" : "▾"}</span>
+          </button>
           {(sp.get("min") || sp.get("max") || sp.get("instock")) && (
             <button className="link small" onClick={() => { setMin(""); setMax(""); go({ min: "", max: "", instock: "" }); }}>Clear all</button>
           )}
