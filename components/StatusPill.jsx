@@ -1,4 +1,5 @@
+const TONE = { placed: "amber", confirmed: "", packed: "violet", shipped: "sky", delivered: "green", cancelled: "red" };
+
 export function StatusPill({ status }) {
-  const cls = status === "cancelled" ? "red" : status === "delivered" ? "green" : "";
-  return <span className={`pill ${cls}`}>{status[0].toUpperCase() + status.slice(1)}</span>;
+  return <span className={`pill ${TONE[status] ?? ""}`}>{status[0].toUpperCase() + status.slice(1)}</span>;
 }

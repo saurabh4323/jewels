@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { api, useStore } from "@/components/StoreProvider";
-import { HeartIcon, PinIcon } from "@/components/Icons";
+import { BagIcon, BoxIcon, ChevronLeftIcon, ChevronRightIcon, HeartIcon, PinIcon, SparkleIcon, TruckIcon } from "@/components/Icons";
 import { discountPct, img, inr } from "@/lib/format";
 
 function deliveryEstimate(pincode) {
@@ -17,18 +17,34 @@ function deliveryEstimate(pincode) {
 
 function Gallery({ images, title }) {
   const [i, setI] = useState(0);
+  const [zoom, setZoom] = useState(null);
   const list = images.length ? images : [""];
+  const n = list.length;
+  const go = (d) => setI((x) => (x + d + n) % n);
+  const move = (e) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    setZoom(`${((e.clientX - r.left) / r.width) * 100}% ${((e.clientY - r.top) / r.height) * 100}%`);
+  };
   return (
     <div className="gallery">
-      <div className="thumbs">
-        {list.map((src, idx) => (
-          <button key={idx} className={idx === i ? "on" : ""} onClick={() => setI(idx)} aria-label={`Show image ${idx + 1}`}>
-            <img src={img(src, 150)} alt="" />
-          </button>
-        ))}
-      </div>
-      <div className="main-img">
-        <img src={img(list[i], 1000)} alt={title} />
+      {n > 1 && (
+        <div className="thumbs">
+          {list.map((src, idx) => (
+            <button key={idx} className={idx === i ? "on" : ""} onClick={() => setI(idx)} aria-label={`Show image ${idx + 1}`}>
+              <img src={img(src, 150)} alt="" />
+            </button>
+          ))}
+        </div>
+      )}
+      <div className={`main-img ${zoom ? "zooming" : ""}`} onMouseMove={move} onMouseLeave={() => setZoom(null)}>
+        <img key={i} src={img(list[i], 1200)} alt={title} style={zoom ? { transformOrigin: zoom } : undefined} />
+        {n > 1 && (
+          <>
+            <button className="g-arrow l" onClick={() => go(-1)} aria-label="Previous image"><ChevronLeftIcon width={20} height={20} /></button>
+            <button className="g-arrow r" onClick={() => go(1)} aria-label="Next image"><ChevronRightIcon width={20} height={20} /></button>
+            <span className="g-count">{i + 1} / {n}</span>
+          </>
+        )}
       </div>
     </div>
   );
@@ -152,26 +168,29 @@ export default function ProductView({ product, reviews, collections, freeShippin
       </div>
       <div className="pdp">
         <Gallery images={product.images} title={product.title} />
-        <div>
-          <div className="row between" style={{ alignItems: "flex-start" }}>
+        <div className="pdp-info">
+          {crumb && <Link href={`/collections/${crumb.slug}`} className="eyebrow pdp-eyebrow">{crumb.title}</Link>}
+          <div className="pdp-title">
             <h1>{product.title}</h1>
-            <button className={`heart ${liked ? "on" : ""}`} style={{ position: "static" }} onClick={() => toggleWishlist(String(product._id))} aria-label={liked ? "Remove from wishlist" : "Add to wishlist"} aria-pressed={liked}>
-              <HeartIcon />
+            <button className={`heart ${liked ? "on" : ""}`} onClick={() => toggleWishlist(String(product._id))} aria-label={liked ? "Remove from wishlist" : "Add to wishlist"} aria-pressed={liked}>
+              <HeartIcon width={19} height={19} />
             </button>
           </div>
           {product.reviewCount > 0 && (
-            <a href="#reviews" className="row small mt-8"><span className="rating">★ {product.rating}</span><span className="muted">{product.reviewCount} reviews</span></a>
+            <a href="#reviews" className="pdp-rating">
+              <span className="stars-row" style={{ "--r": product.rating }} aria-hidden="true" />
+              <span>{product.rating} · {product.reviewCount} review{product.reviewCount > 1 ? "s" : ""}</span>
+            </a>
           )}
-          {v.price >= freeShippingAbove ? <div className="free-del">FREE DELIVERY</div> : <div className="free-del" style={{ background: "#f4f4f4", color: "#555" }}>FREE DELIVERY ABOVE {inr(freeShippingAbove)}</div>}
-          <div className="row" style={{ alignItems: "baseline", gap: 0 }}>
+          <div className="pdp-price-row">
             <span className="pdp-price">{inr(v.price)}</span>
-            {pct > 0 && <><span className="mrp" style={{ fontSize: 16 }}>{inr(v.compareAtPrice)}</span><span className="off" style={{ fontSize: 14 }}>{pct}% OFF</span></>}
+            {pct > 0 && <><span className="mrp">{inr(v.compareAtPrice)}</span><span className="save">Save {pct}%</span></>}
           </div>
-          <div className="small muted">Inclusive of all taxes</div>
+          <div className="small muted">Inclusive of all taxes · {v.price >= freeShippingAbove ? "Free delivery" : `Free delivery above ${inr(freeShippingAbove)}`}</div>
 
           {hasOptions && (
             <div className="box">
-              <h3>{product.optionName || "Options"}</h3>
+              <h3>{product.optionName || "Options"}: <span className="muted">{v.title}</span></h3>
               <div className="variants" role="radiogroup" aria-label={product.optionName || "Options"}>
                 {product.variants.map((x) => (
                   <button key={x.title} className={`variant ${x.title === v.title ? "on" : ""}`} disabled={!x.available} onClick={() => setVariant(x.title)} role="radio" aria-checked={x.title === v.title}>
@@ -183,16 +202,6 @@ export default function ProductView({ product, reviews, collections, freeShippin
             </div>
           )}
 
-          <div className="box">
-            <h3>Choose Delivery Preference</h3>
-            <form className="pin" onSubmit={checkPin}>
-              <span className="row" style={{ paddingLeft: 12 }}><PinIcon width={18} /> IND</span>
-              <input inputMode="numeric" maxLength={6} placeholder="Enter pincode" value={pin} onChange={(e) => { setPin(e.target.value.replace(/\D/g, "")); setPinMsg(""); }} aria-label="Delivery pincode" />
-              <button>Check</button>
-            </form>
-            {pinMsg && <p className="small" style={{ color: pinMsg.startsWith("Delivery") ? "var(--success)" : "var(--danger)" }}>{pinMsg}</p>}
-          </div>
-
           {product.personalizable && (
             <div className="box">
               <h3>Personalisation</h3>
@@ -202,41 +211,54 @@ export default function ProductView({ product, reviews, collections, freeShippin
           )}
 
           <div className="box">
-            <h3>Gift Message (optional)</h3>
+            <h3>Gift message <span className="muted">(optional)</span></h3>
             <textarea className="textarea" rows={2} maxLength={300} placeholder="Write a message for the card" value={message} onChange={(e) => setMessage(e.target.value)} aria-label="Gift message" />
-            <div className="row mt-16">
-              <span className="small" style={{ fontWeight: 600 }}>Quantity</span>
+          </div>
+
+          {v.available ? (
+            <div className="buy-row">
               <div className="qty">
                 <button onClick={() => setQty(Math.max(1, qty - 1))} aria-label="Decrease quantity">−</button>
                 <span aria-live="polite">{qty}</span>
                 <button onClick={() => setQty(Math.min(20, qty + 1))} aria-label="Increase quantity">+</button>
               </div>
+              <button className="btn btn-outline" disabled={busy} onClick={() => add(false)}><BagIcon width={18} height={18} />Add to cart</button>
+              <button className="btn" disabled={busy} onClick={() => add(true)}>Buy now</button>
             </div>
+          ) : (
+            <button className="btn btn-block mt-16" disabled>Out of stock</button>
+          )}
+
+          <div className="pdp-perks">
+            <div><TruckIcon width={22} height={22} /><span>Dispatch in<br />24 hours</span></div>
+            <div><BoxIcon width={22} height={22} /><span>Gift-ready<br />packaging</span></div>
+            <div><SparkleIcon width={22} height={22} /><span>{product.personalizable ? <>Personalised<br />for you</> : <>Handpicked<br />quality</>}</span></div>
           </div>
 
-          <div className="box" style={{ paddingTop: 0, borderTop: 0 }}>
+          <div className="box">
+            <h3>Check delivery date</h3>
+            <form className="pin" onSubmit={checkPin}>
+              <span className="row" style={{ paddingLeft: 12, gap: 6 }}><PinIcon width={18} /> IN</span>
+              <input inputMode="numeric" maxLength={6} placeholder="Enter pincode" value={pin} onChange={(e) => { setPin(e.target.value.replace(/\D/g, "")); setPinMsg(""); }} aria-label="Delivery pincode" />
+              <button>Check</button>
+            </form>
+            {pinMsg && <p className="small" style={{ color: pinMsg.startsWith("Delivery") ? "var(--success)" : "var(--danger)" }}>{pinMsg}</p>}
+          </div>
+
+          <div className="accs">
             <details className="acc" open>
               <summary>Description</summary>
               <div>{product.description || "No description yet."}</div>
             </details>
             <details className="acc">
-              <summary>Instructions</summary>
+              <summary>Care instructions</summary>
               <div>{"Keep away from water, perfume and moisture.\nStore in the pouch provided to avoid scratches.\nProduct colour may vary slightly due to lighting."}</div>
             </details>
             <details className="acc">
-              <summary>Delivery Info</summary>
+              <summary>Delivery &amp; payment</summary>
               <div>{"Dispatched within 24 hours (personalised items in 1–3 working days).\nYou can track your order from My Orders.\nOnline payments are currently disabled, so orders are placed without payment."}</div>
             </details>
           </div>
-
-          {v.available ? (
-            <div className="buy-row">
-              <button className="btn btn-outline" disabled={busy} onClick={() => add(false)}>🛒 Add To Cart</button>
-              <button className="btn" disabled={busy} onClick={() => add(true)}>Buy Now</button>
-            </div>
-          ) : (
-            <button className="btn btn-block" disabled>Out of Stock</button>
-          )}
         </div>
       </div>
       <Reviews product={product} reviews={reviews} />

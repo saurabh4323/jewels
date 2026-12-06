@@ -27,3 +27,57 @@ export const PinIcon = (p) => (
 export const GiftIcon = (p) => (
   <svg {...base} {...p}><rect x="3" y="8" width="18" height="4" rx="1" /><path d="M5 12v8h14v-8M12 8v12M12 8S10.5 3 8 4s-.5 4 4 4ZM12 8s1.5-5 4-4 .5 4-4 4Z" /></svg>
 );
+export const TruckIcon = (p) => (
+  <svg {...base} {...p}><path d="M3 6h11v10H3zM14 9.5h4l3 3.5v3h-7" /><circle cx="7" cy="17.5" r="1.8" /><circle cx="17.5" cy="17.5" r="1.8" /></svg>
+);
+export const LockIcon = (p) => (
+  <svg {...base} {...p}><rect x="5" y="10.5" width="14" height="10" rx="2.5" /><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5M12 14.5v2" /></svg>
+);
+export const ChatIcon = (p) => (
+  <svg {...base} {...p}><path d="M20 12a8 8 0 0 1-11.7 7.1L4 20l1-4.1A8 8 0 1 1 20 12Z" /><path d="M9 12h.01M12 12h.01M15 12h.01" /></svg>
+);
+export const ToolIcon = (p) => (
+  <svg {...base} {...p}><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4Z" /></svg>
+);
+export const CheckCircleIcon = (p) => (
+  <svg {...base} {...p}><circle cx="12" cy="12" r="9" /><path d="m8 12.5 2.8 2.8L16.5 9.5" /></svg>
+);
+export const MailIcon = (p) => (
+  <svg {...base} {...p}><rect x="3" y="5" width="18" height="14" rx="3" /><path d="m4 7 8 6 8-6" /></svg>
+);
+export const ArrowIcon = (p) => (
+  <svg {...base} {...p}><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+);
+export const ChevronLeftIcon = (p) => (
+  <svg {...base} {...p}><path d="m15 5-7 7 7 7" /></svg>
+);
+export const ChevronRightIcon = (p) => (
+  <svg {...base} {...p}><path d="m9 5 7 7-7 7" /></svg>
+);
+export const CopyIcon = (p) => (
+  <svg {...base} {...p}><rect x="8" y="8" width="12" height="12" rx="2.5" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" /></svg>
+);
+export const MenuIcon = (p) => (
+  <svg {...base} {...p}><path d="M4 7h16M4 12h16M4 17h10" /></svg>
+);
+export const CloseIcon = (p) => (
+  <svg {...base} {...p}><path d="M6 6l12 12M18 6 6 18" /></svg>
+);
+export const BagIcon = (p) => (
+  <svg {...base} {...p}><path d="M5.5 8h13l-1 12h-11Z" /><path d="M9 10V7a3 3 0 0 1 6 0v3" /></svg>
+);
+export const ChevronDownIcon = (p) => (
+  <svg {...base} {...p}><path d="m6 9 6 6 6-6" /></svg>
+);
+export const PlusIcon = (p) => (
+  <svg {...base} {...p}><path d="M12 5v14M5 12h14" /></svg>
+);
+export const SparkleIcon = (p) => (
+  <svg {...base} {...p}><path d="M12 3.5 13.8 9a2 2 0 0 0 1.2 1.2l5.5 1.8-5.5 1.8a2 2 0 0 0-1.2 1.2L12 20.5 10.2 15A2 2 0 0 0 9 13.8L3.5 12 9 10.2A2 2 0 0 0 10.2 9Z" /></svg>
+);
+export const BoxIcon = (p) => (
+  <svg {...base} {...p}><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9Z" /><path d="m4 7.5 8 4.5 8-4.5M12 12v9" /></svg>
+);
+export const ShieldIcon = (p) => (
+  <svg {...base} {...p}><path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6Z" /><path d="m9 12 2 2 4-4" /></svg>
+);

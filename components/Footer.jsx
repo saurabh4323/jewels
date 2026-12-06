@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { api, useStore } from "@/components/StoreProvider";
+import { ArrowIcon, ChatIcon, LockIcon, MailIcon, TruckIcon } from "@/components/Icons";
 
 function Subscribe() {
   const { notify } = useStore();
@@ -19,27 +21,51 @@ function Subscribe() {
   };
   return (
     <form className="subscribe" onSubmit={submit}>
-      <input type="email" required placeholder="✉  Enter email address" value={email} onChange={(e) => setEmail(e.target.value)} aria-label="Email address" />
-      <button aria-label="Subscribe">→</button>
+      <MailIcon width={18} height={18} className="sub-ic" />
+      <input type="email" required placeholder="Your email address" value={email} onChange={(e) => setEmail(e.target.value)} aria-label="Email address" />
+      <button aria-label="Subscribe"><span>Subscribe</span><ArrowIcon width={16} height={16} /></button>
     </form>
   );
 }
 
 export default function Footer({ settings, pages, menu }) {
+  const pathname = usePathname();
   const groups = {};
   for (const p of pages) (groups[p.footerGroup] ||= []).push(p);
   const order = ["Policy Info", "About Company", "Need Help?"];
   return (
     <>
-      <section className="trust">
-        <div className="container">
-          <div><b>🚚 Pan-India Delivery</b><span className="muted small">Dispatch within 24 hours</span></div>
-          <div><b>🔒 Safe & Secure</b><span className="muted small">Online payments are currently disabled</span></div>
-          <div><b>💬 Dedicated Help Center</b><span className="muted small">{settings.supportEmail}</span></div>
-        </div>
-      </section>
+      {pathname !== "/" && (
+        <section className="trust">
+          <div className="container">
+            <div><span className="trust-ic"><TruckIcon /></span><b>Pan-India Delivery</b><span className="muted small">Dispatch within 24 hours</span></div>
+            <div><span className="trust-ic"><LockIcon /></span><b>Safe & Secure</b><span className="muted small">Online payments are currently disabled</span></div>
+            <div><span className="trust-ic"><ChatIcon /></span><b>Dedicated Help Center</b><span className="muted small">{settings.supportEmail}</span></div>
+          </div>
+        </section>
+      )}
       <footer className="footer">
+        <div className="container news">
+          <div>
+            <small className="eyebrow">The {settings.siteName} letter</small>
+            <h3>New arrivals, gifting ideas &amp; members-only offers</h3>
+          </div>
+          <Subscribe />
+        </div>
         <div className="container footer-grid">
+          <div className="f-brand">
+            <Link href="/" className="f-logo">{settings.siteName}</Link>
+            <p>{settings.tagline || "Jewellery, personalised gifts and hampers for every occasion."}</p>
+            <p className="f-contact">
+              {settings.address && <span>{settings.address}</span>}
+              {settings.supportPhone && <span>{settings.supportPhone}</span>}
+              {settings.supportEmail && <a href={`mailto:${settings.supportEmail}`}>{settings.supportEmail}</a>}
+            </p>
+          </div>
+          <div>
+            <h4>Shop</h4>
+            {menu.slice(0, 7).map((c) => <Link key={c.slug} href={`/collections/${c.slug}`}>{c.title}</Link>)}
+          </div>
           {order.map((g) => (
             <div key={g}>
               <h4>{g}</h4>
@@ -47,19 +73,10 @@ export default function Footer({ settings, pages, menu }) {
               {g === "Need Help?" && <Link href="/orders">Track Order</Link>}
             </div>
           ))}
-          <div>
-            <h4>Shop</h4>
-            {menu.slice(0, 7).map((c) => <Link key={c.slug} href={`/collections/${c.slug}`}>{c.title}</Link>)}
-          </div>
-          <div>
-            <h4>Subscribe Now</h4>
-            <span className="muted small">Get updates on new arrivals, offers and coupons.</span>
-            <Subscribe />
-            <p className="small muted mt-16">{settings.address}<br />{settings.supportPhone}</p>
-          </div>
         </div>
         <div className="container copyright">
-          © {new Date().getFullYear()} {settings.siteName}. All rights reserved.
+          <span>© {new Date().getFullYear()} {settings.siteName}. All rights reserved.</span>
+          <span>Made with care in India</span>
         </div>
       </footer>
     </>

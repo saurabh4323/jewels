@@ -7,6 +7,7 @@ import { api, useStore } from "@/components/StoreProvider";
 import { CouponBox, OrderSummary } from "@/components/CartBits";
 import { AddressForm, emptyAddress } from "@/components/AddressForm";
 import { img, inr } from "@/lib/format";
+import { LockIcon } from "@/components/Icons";
 
 const SLOTS = ["Standard Delivery (9 AM – 9 PM)", "Morning (9 AM – 1 PM)", "Evening (4 PM – 9 PM)", "Midnight (11 PM – 11:59 PM)"];
 
@@ -133,7 +134,7 @@ export default function CheckoutPage() {
           <div className="card mt-16">
             <h3 style={{ marginBottom: 12 }}>4. Payment</h3>
             <div className="pay-disabled">
-              🔒 Online payments are currently disabled. The buttons below are inactive. Use <b>Place Test Order</b> to complete checkout without paying.
+              <LockIcon width={18} height={18} style={{ verticalAlign: "-4px", marginRight: 6 }} />Online payments are currently disabled. The buttons below are inactive. Use <b>Place Test Order</b> to complete checkout without paying.
             </div>
             <div className="row wrap mt-16">
               <button className="btn btn-ghost" disabled>UPI</button>

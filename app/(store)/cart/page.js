@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { api, useStore } from "@/components/StoreProvider";
 import { CouponBox, OrderSummary } from "@/components/CartBits";
 import { img, inr } from "@/lib/format";
+import { CartIcon } from "@/components/Icons";
 
 export default function CartPage() {
   const { cart, setCart, loaded, notify, user } = useStore();
@@ -26,7 +27,7 @@ export default function CartPage() {
   if (!cart.items.length)
     return (
       <div className="container empty">
-        <div style={{ fontSize: 50 }}>🛒</div>
+        <div className="empty-ic"><CartIcon /></div>
         <h2>Your cart is empty</h2>
         <p>Looks like you haven&apos;t added anything yet.</p>
         <Link href="/collections/all" className="btn mt-16">Start Shopping</Link>

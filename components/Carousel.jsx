@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import { ChevronLeftIcon, ChevronRightIcon } from "@/components/Icons";
 
 export default function Carousel({ children, label = "items" }) {
   const ref = useRef(null);
@@ -10,9 +11,9 @@ export default function Carousel({ children, label = "items" }) {
   };
   return (
     <div className="carousel">
-      <button className="arrow l" onClick={() => move(-1)} aria-label={`Previous ${label}`}>‹</button>
+      <button className="arrow l" onClick={() => move(-1)} aria-label={`Previous ${label}`}><ChevronLeftIcon width={20} height={20} /></button>
       <div className="carousel-track" ref={ref}>{children}</div>
-      <button className="arrow r" onClick={() => move(1)} aria-label={`Next ${label}`}>›</button>
+      <button className="arrow r" onClick={() => move(1)} aria-label={`Next ${label}`}><ChevronRightIcon width={20} height={20} /></button>
     </div>
   );
 }
