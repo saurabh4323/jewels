@@ -4,20 +4,19 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useStore } from "@/components/StoreProvider";
-import { CalendarIcon, CartIcon, MoreIcon, PinIcon, SearchIcon, TagIcon, UserIcon } from "@/components/Icons";
+import {
+  BagIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, CloseIcon, HeartIcon, MenuIcon, PinIcon, SearchIcon, UserIcon,
+} from "@/components/Icons";
 import { img, inr } from "@/lib/format";
 
 const PLACEHOLDERS = ["Earrings", "Rings", "Birthday hamper", "Gifts for her", "Bracelets", "Keychain"];
+const NAV_VISIBLE = 7; // categories shown in the menu row; the rest go under "More"
 
 export function Logo({ name }) {
-  const initials = (name || "HJ").split(/\s+/).filter((w) => /^[A-Za-z]/.test(w) && w.length > 2).map((w) => w[0]).join("").slice(0, 2) || "HJ";
   return (
     <Link href="/" className="logo" aria-label={`${name} home`}>
-      <span className="logo-mark">{initials}</span>
-      <span className="logo-text">
-        {name}
-        <small>JEWELLERY · GIFTS</small>
-      </span>
+      <span className="logo-text">{name}</span>
+      <small>Jewellery · Gifts</small>
     </Link>
   );
 }
@@ -37,10 +36,10 @@ function LocationModal({ onClose }) {
     <div className="overlay" onClick={onClose}>
       <form className="modal" onClick={(e) => e.stopPropagation()} onSubmit={save}>
         <div className="row between">
-          <h3 className="row"><PinIcon /> Let&apos;s Personalize Your Experience!</h3>
-          <button type="button" className="close-x" onClick={onClose} aria-label="Close">×</button>
+          <h3 className="row"><PinIcon /> Where should we deliver?</h3>
+          <button type="button" className="close-x" onClick={onClose} aria-label="Close"><CloseIcon width={16} height={16} /></button>
         </div>
-        <p className="muted small">Find the perfect gifts for you or your loved ones.</p>
+        <p className="muted small">Enter your pincode to see delivery dates for your area.</p>
         <select className="select field" defaultValue="India" aria-label="Country"><option>India</option></select>
         <input
           className="input"
@@ -61,7 +60,7 @@ function LocationModal({ onClose }) {
   );
 }
 
-function SearchBox() {
+function SearchBox({ autoFocus = false, onDone }) {
   const router = useRouter();
   const [q, setQ] = useState("");
   const [items, setItems] = useState([]);
@@ -92,16 +91,17 @@ function SearchBox() {
     return () => document.removeEventListener("click", close);
   }, []);
 
+  const done = () => { setOpen(false); onDone?.(); };
   const submit = (e) => {
     e.preventDefault();
     if (!q.trim()) return;
-    setOpen(false);
+    done();
     router.push(`/search?q=${encodeURIComponent(q.trim())}`);
   };
 
   return (
     <form className="search" onSubmit={submit} ref={boxRef} role="search">
-      <SearchIcon />
+      <SearchIcon width={18} height={18} />
       <input
         name="q"
         value={q}
@@ -110,17 +110,18 @@ function SearchBox() {
         placeholder={`Search "${PLACEHOLDERS[ph]}"`}
         aria-label="Search products"
         autoComplete="off"
+        autoFocus={autoFocus}
       />
       {open && items.length > 0 && (
         <div className="suggest">
           {items.map((p) => (
-            <Link key={p.slug} href={`/product/${p.slug}`} onClick={() => setOpen(false)}>
+            <Link key={p.slug} href={`/product/${p.slug}`} onClick={done}>
               <img src={img(p.image, 100)} alt="" />
               <span className="grow small">{p.title}</span>
               <b className="small">{inr(p.price)}</b>
             </Link>
           ))}
-          <Link href={`/search?q=${encodeURIComponent(q.trim())}`} onClick={() => setOpen(false)} className="small" style={{ color: "var(--brand)", fontWeight: 600 }}>
+          <Link href={`/search?q=${encodeURIComponent(q.trim())}`} onClick={done} className="suggest-all">
             See all results for “{q.trim()}”
           </Link>
         </div>
@@ -130,109 +131,161 @@ function SearchBox() {
 }
 
 export default function Header({ settings, menu }) {
-  const { user, cart, logout, pincode } = useStore();
+  const { user, cart, wishlist, logout, pincode } = useStore();
   const pathname = usePathname();
   const [showLoc, setShowLoc] = useState(false);
   const [menuOpen, setMenuOpen] = useState(null);
+  const [drawer, setDrawer] = useState(false);
+  const [mobileSearch, setMobileSearch] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const announcements = settings.announcements || [];
   const [ai, setAi] = useState(0);
 
   useEffect(() => {
     if (announcements.length < 2) return;
-    const t = setInterval(() => setAi((i) => (i + 1) % announcements.length), 4000);
+    const t = setInterval(() => setAi((i) => (i + 1) % announcements.length), 4500);
     return () => clearInterval(t);
   }, [announcements.length]);
 
   useEffect(() => {
-    const close = () => setMenuOpen(null);
+    // React's own listener also sits on `document`, so stopPropagation can't shield the toggle
+    // buttons from this one: ignore clicks inside a menu instead.
+    const close = (e) => { if (!e.target.closest?.(".h-menu-wrap")) setMenuOpen(null); };
     document.addEventListener("click", close);
     return () => document.removeEventListener("click", close);
   }, []);
 
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => { setDrawer(false); setMobileSearch(false); setMenuOpen(null); }, [pathname]);
+
+  useEffect(() => {
+    document.body.style.overflow = drawer ? "hidden" : "";
+    return () => { document.body.style.overflow = ""; };
+  }, [drawer]);
+
   const toggle = (name) => (e) => { e.stopPropagation(); setMenuOpen((m) => (m === name ? null : name)); };
+  const active = (href) => pathname === href;
+  const shown = menu.slice(0, NAV_VISIBLE);
+  const extra = menu.slice(NAV_VISIBLE);
+  const close = () => setMenuOpen(null);
 
   return (
     <>
       {settings.sandboxNotice && <div className="sandbox-strip">{settings.sandboxNotice}</div>}
       {announcements.length > 0 && (
         <div className="announce">
-          <button onClick={() => setAi((ai - 1 + announcements.length) % announcements.length)} aria-label="Previous message">‹</button>
-          <span>{announcements[ai]}</span>
-          <button onClick={() => setAi((ai + 1) % announcements.length)} aria-label="Next message">›</button>
+          {announcements.length > 1 && <button onClick={() => setAi((ai - 1 + announcements.length) % announcements.length)} aria-label="Previous message"><ChevronLeftIcon width={14} height={14} /></button>}
+          <span key={ai} className="announce-msg">{announcements[ai]}</span>
+          {announcements.length > 1 && <button onClick={() => setAi((ai + 1) % announcements.length)} aria-label="Next message"><ChevronRightIcon width={14} height={14} /></button>}
         </div>
       )}
-      <header className="header">
+      <header className={`header ${scrolled ? "scrolled" : ""}`}>
         <div className="container header-main">
+          <div className="h-left">
+            <button className="h-icon only-sm" onClick={() => setDrawer(true)} aria-label="Open menu"><MenuIcon /></button>
+            <div className="only-lg"><SearchBox /></div>
+            <button className="deliver only-lg" onClick={() => setShowLoc(true)}>
+              <PinIcon width={17} height={17} />
+              <span>{pincode ? <>Deliver to <b>{pincode}</b></> : "Set delivery pincode"}</span>
+            </button>
+          </div>
+
           <Logo name={settings.siteName} />
-          <button className="deliver" onClick={() => setShowLoc(true)}>
-            <span style={{ fontSize: 20 }}>🇮🇳</span>
-            <div>
-              <b>Where to deliver?</b>
-              <span className={pincode ? "set" : ""}>{pincode ? `Pincode ${pincode} ✎` : "Location missing ⌄"}</span>
-            </div>
-          </button>
-          <SearchBox />
-          <nav className="icons" aria-label="Account and cart">
-            <Link href="/reminders" className="icon-btn hide-sm"><CalendarIcon /><span className="lbl">My Reminders</span></Link>
-            <Link href="/offers" className="icon-btn hide-sm"><TagIcon /><span className="lbl">Offers</span></Link>
-            <Link href="/cart" className="icon-btn" aria-label={`Cart, ${cart.count} items`}>
-              <CartIcon />
-              {cart.count > 0 && <span className="count-dot">{cart.count}</span>}
-              <span className="lbl">Cart</span>
-            </Link>
-            <div style={{ position: "relative" }}>
-              <button className="icon-btn" onClick={toggle("user")} aria-haspopup="menu" aria-expanded={menuOpen === "user"}>
-                <UserIcon />
-                <span className="lbl">{user ? `Hi ${user.name.split(" ")[0]}` : "Hello Guest"}</span>
+
+          <nav className="h-right" aria-label="Account and cart">
+            <button className="h-icon only-sm" onClick={() => setMobileSearch((s) => !s)} aria-label="Search" aria-expanded={mobileSearch}><SearchIcon width={21} height={21} /></button>
+            <div className="h-menu-wrap">
+              <button className="h-icon" onClick={toggle("user")} aria-haspopup="menu" aria-expanded={menuOpen === "user"} aria-label="Account">
+                <UserIcon width={22} height={22} />
               </button>
               {menuOpen === "user" && (
                 <div className="dropdown" role="menu" onClick={(e) => e.stopPropagation()}>
+                  <div className="dd-head">{user ? <>Hi, <b>{user.name.split(" ")[0]}</b></> : <>Welcome</>}</div>
                   {user ? (
                     <>
-                      <Link href="/account" onClick={() => setMenuOpen(null)}>My Account</Link>
-                      <Link href="/orders" onClick={() => setMenuOpen(null)}>My Orders</Link>
-                      <Link href="/wishlist" onClick={() => setMenuOpen(null)}>My Wishlist</Link>
-                      <Link href="/reminders" onClick={() => setMenuOpen(null)}>My Reminders</Link>
-                      {user.role === "admin" && <Link href="/admin" onClick={() => setMenuOpen(null)}>Admin Panel</Link>}
-                      <button onClick={() => { setMenuOpen(null); logout(); }}>Logout</button>
+                      <Link href="/account" onClick={close}>My Account</Link>
+                      <Link href="/orders" onClick={close}>My Orders</Link>
+                      <Link href="/wishlist" onClick={close}>My Wishlist</Link>
+                      <Link href="/reminders" onClick={close}>My Reminders</Link>
+                      {user.role === "admin" && <Link href="/admin" onClick={close}>Admin Panel</Link>}
+                      <button onClick={() => { close(); logout(); }}>Log out</button>
                     </>
                   ) : (
                     <>
-                      <Link href={`/login?next=${encodeURIComponent(pathname)}`} onClick={() => setMenuOpen(null)}>Login</Link>
-                      <Link href={`/register?next=${encodeURIComponent(pathname)}`} onClick={() => setMenuOpen(null)}>Create Account</Link>
+                      <Link href={`/login?next=${encodeURIComponent(pathname)}`} onClick={close}>Log in</Link>
+                      <Link href={`/register?next=${encodeURIComponent(pathname)}`} onClick={close}>Create account</Link>
+                      <Link href="/orders" onClick={close}>Track order</Link>
                     </>
                   )}
                 </div>
               )}
             </div>
-            <div style={{ position: "relative" }}>
-              <button className="icon-btn" onClick={toggle("more")} aria-haspopup="menu" aria-expanded={menuOpen === "more"}>
-                <MoreIcon /><span className="lbl">More</span>
-              </button>
-              {menuOpen === "more" && (
-                <div className="dropdown" role="menu" onClick={(e) => e.stopPropagation()}>
-                  <Link href="/offers" onClick={() => setMenuOpen(null)}>Offers & Coupons</Link>
-                  <Link href="/reminders" onClick={() => setMenuOpen(null)}>My Reminders</Link>
-                  <Link href="/pages/about-us" onClick={() => setMenuOpen(null)}>About Us</Link>
-                  <Link href="/pages/faq" onClick={() => setMenuOpen(null)}>FAQs</Link>
-                  <Link href="/pages/contact-us" onClick={() => setMenuOpen(null)}>Contact Us</Link>
-                  <Link href="/orders" onClick={() => setMenuOpen(null)}>Track Order</Link>
-                </div>
-              )}
-            </div>
+            <Link href="/wishlist" className="h-icon hide-xs" aria-label={`Wishlist, ${wishlist.length} items`}>
+              <HeartIcon width={22} height={22} />
+              {wishlist.length > 0 && <span className="count-dot">{wishlist.length}</span>}
+            </Link>
+            <Link href="/cart" className="h-icon" aria-label={`Cart, ${cart.count} items`}>
+              <BagIcon width={22} height={22} />
+              {cart.count > 0 && <span key={cart.count} className="count-dot pop">{cart.count}</span>}
+            </Link>
           </nav>
         </div>
-        <nav className="nav" aria-label="Categories">
+
+        {mobileSearch && <div className="container m-search only-sm"><SearchBox autoFocus onDone={() => setMobileSearch(false)} /></div>}
+
+        <nav className="nav only-lg" aria-label="Categories">
           <ul>
-            <li><Link href="/collections/all" className={pathname === "/collections/all" ? "active" : ""}>All Products</Link></li>
-            {menu.map((c) => (
-              <li key={c.slug}>
-                <Link href={`/collections/${c.slug}`} className={pathname === `/collections/${c.slug}` ? "active" : ""}>{c.title}</Link>
-              </li>
+            <li><Link href="/collections/all" className={active("/collections/all") ? "active" : ""}>Shop All</Link></li>
+            {shown.map((c) => (
+              <li key={c.slug}><Link href={`/collections/${c.slug}`} className={active(`/collections/${c.slug}`) ? "active" : ""}>{c.title}</Link></li>
             ))}
+            {extra.length > 0 && (
+              <li className="h-menu-wrap">
+                <button className={`nav-more ${extra.some((c) => active(`/collections/${c.slug}`)) ? "active" : ""}`} onClick={toggle("more")} aria-haspopup="menu" aria-expanded={menuOpen === "more"}>
+                  More <ChevronDownIcon width={14} height={14} />
+                </button>
+                {menuOpen === "more" && (
+                  <div className="dropdown nav-dd" role="menu" onClick={(e) => e.stopPropagation()}>
+                    {extra.map((c) => <Link key={c.slug} href={`/collections/${c.slug}`} onClick={close}>{c.title}</Link>)}
+                  </div>
+                )}
+              </li>
+            )}
+            <li><Link href="/offers" className={`nav-offers ${active("/offers") ? "active" : ""}`}>Offers</Link></li>
           </ul>
         </nav>
       </header>
+
+      <div className={`drawer-scrim ${drawer ? "open" : ""}`} onClick={() => setDrawer(false)} aria-hidden="true" />
+      <aside className={`drawer ${drawer ? "open" : ""}`} aria-label="Menu" aria-hidden={!drawer}>
+        <div className="drawer-head">
+          <Logo name={settings.siteName} />
+          <button className="h-icon" onClick={() => setDrawer(false)} aria-label="Close menu"><CloseIcon /></button>
+        </div>
+        <button className="drawer-deliver" onClick={() => { setDrawer(false); setShowLoc(true); }}>
+          <PinIcon width={18} height={18} />{pincode ? <>Delivering to <b>{pincode}</b></> : "Set delivery pincode"}
+        </button>
+        <nav className="drawer-nav">
+          <small className="eyebrow">Shop</small>
+          <Link href="/collections/all">Shop All</Link>
+          {menu.map((c) => <Link key={c.slug} href={`/collections/${c.slug}`} className={active(`/collections/${c.slug}`) ? "active" : ""}>{c.title}</Link>)}
+          <small className="eyebrow">More</small>
+          <Link href="/offers">Offers &amp; Coupons</Link>
+          <Link href="/reminders">My Reminders</Link>
+          <Link href="/wishlist">Wishlist</Link>
+          <Link href="/orders">Track Order</Link>
+          <Link href="/pages/contact-us">Contact Us</Link>
+        </nav>
+        <div className="drawer-foot">
+          {user ? <Link href="/account" className="btn-line block">My Account</Link> : <Link href={`/login?next=${encodeURIComponent(pathname)}`} className="btn-line block">Log in</Link>}
+        </div>
+      </aside>
       {showLoc && <LocationModal onClose={() => setShowLoc(false)} />}
     </>
   );

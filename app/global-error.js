@@ -6,7 +6,7 @@ export default function GlobalError({ reset }) {
     <html lang="en">
       <body style={{ fontFamily: "system-ui, sans-serif", display: "grid", placeItems: "center", minHeight: "100vh", margin: 0, background: "#f6f6ee" }}>
         <div style={{ textAlign: "center", padding: 24 }}>
-          <div style={{ fontSize: 50 }}>🛠️</div>
+          <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#6b6f24" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ display: "block", margin: "0 auto" }}><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4Z" /></svg>
           <h2>We&apos;ll be right back</h2>
           <p style={{ color: "#666" }}>The store couldn&apos;t load right now. Please try again in a moment.</p>
           <button

@@ -7,6 +7,7 @@ import AccountShell from "@/components/AccountShell";
 import { StatusPill } from "@/components/StatusPill";
 import { api, useStore } from "@/components/StoreProvider";
 import { img, inr } from "@/lib/format";
+import { CalendarIcon, CheckCircleIcon } from "@/components/Icons";
 
 const STEPS = ["placed", "confirmed", "packed", "shipped", "delivered"];
 
@@ -40,7 +41,7 @@ export default function OrderDetailPage() {
     <AccountShell title={`Order #${order.number}`}>
       {sp.get("placed") && (
         <div className="ok-box" role="status">
-          🎉 Your test order has been placed! No payment was taken. Order number <b>{order.number}</b>.
+          <CheckCircleIcon width={18} height={18} style={{ verticalAlign: "-4px", marginRight: 6 }} />Your test order has been placed! No payment was taken. Order number <b>{order.number}</b>.
         </div>
       )}
       <div className="card">
@@ -84,7 +85,7 @@ export default function OrderDetailPage() {
             {order.address.line1}{order.address.line2 ? `, ${order.address.line2}` : ""}<br />
             {order.address.city}, {order.address.state} – {order.address.pincode}
           </p>
-          <p className="small">📅 {order.deliveryDate} · {order.deliverySlot}</p>
+          <p className="small row" style={{ gap: 6 }}><CalendarIcon width={16} height={16} /> {order.deliveryDate} · {order.deliverySlot}</p>
           <div className="sum-row small"><span>Subtotal</span><span>{inr(order.subtotal)}</span></div>
           {order.discount > 0 && <div className="sum-row small"><span>Coupon {order.coupon}</span><span>− {inr(order.discount)}</span></div>}
           <div className="sum-row small"><span>Delivery</span><span>{order.shipping ? inr(order.shipping) : "FREE"}</span></div>

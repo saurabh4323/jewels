@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { fieldLabel } from "@/lib/adminConfig";
 import { img } from "@/lib/format";
+import { ChevronL, ChevronR, DownI, UpI, XI } from "@/components/admin/AdminIcons";
 
 let collectionCache = null;
 function useCollections() {
@@ -42,9 +43,9 @@ function StringList({ value = [], onChange, placeholder, preview }) {
             <div className="it" key={i}>
               <img src={img(v, 300)} alt="" />
               <div className="row between mt-8">
-                <button type="button" className="btn btn-ghost btn-sm" onClick={() => move(i, -1)} aria-label="Move left">‹</button>
-                <button type="button" className="btn btn-danger btn-sm" onClick={() => onChange(value.filter((_, x) => x !== i))}>✕</button>
-                <button type="button" className="btn btn-ghost btn-sm" onClick={() => move(i, 1)} aria-label="Move right">›</button>
+                <button type="button" className="btn btn-ghost btn-sm" onClick={() => move(i, -1)} aria-label="Move left"><ChevronL width={15} height={15} /></button>
+                <button type="button" className="btn btn-danger btn-sm" onClick={() => onChange(value.filter((_, x) => x !== i))} aria-label="Remove"><XI width={15} height={15} /></button>
+                <button type="button" className="btn btn-ghost btn-sm" onClick={() => move(i, 1)} aria-label="Move right"><ChevronR width={15} height={15} /></button>
               </div>
             </div>
           ))}
@@ -53,9 +54,9 @@ function StringList({ value = [], onChange, placeholder, preview }) {
         value.map((v, i) => (
           <div key={i} className="row" style={{ marginBottom: 6 }}>
             <input className="input" value={v} onChange={(e) => onChange(value.map((x, k) => (k === i ? e.target.value : x)))} />
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => move(i, -1)}>↑</button>
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => move(i, 1)}>↓</button>
-            <button type="button" className="btn btn-danger btn-sm" onClick={() => onChange(value.filter((_, x) => x !== i))}>✕</button>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => move(i, -1)} aria-label="Move up"><UpI width={15} height={15} /></button>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => move(i, 1)} aria-label="Move down"><DownI width={15} height={15} /></button>
+            <button type="button" className="btn btn-danger btn-sm" onClick={() => onChange(value.filter((_, x) => x !== i))} aria-label="Remove"><XI width={15} height={15} /></button>
           </div>
         ))
       )}
@@ -80,7 +81,7 @@ function Variants({ value = [], onChange }) {
               <td><input className="input" type="number" min="0" value={v.price} onChange={(e) => set(i, "price", e.target.value)} /></td>
               <td><input className="input" type="number" min="0" value={v.compareAtPrice ?? ""} onChange={(e) => set(i, "compareAtPrice", e.target.value)} /></td>
               <td><input type="checkbox" checked={v.available !== false} onChange={(e) => set(i, "available", e.target.checked)} /></td>
-              <td><button type="button" className="btn btn-danger btn-sm" onClick={() => onChange(value.filter((_, x) => x !== i))}>✕</button></td>
+              <td><button type="button" className="btn btn-danger btn-sm" onClick={() => onChange(value.filter((_, x) => x !== i))} aria-label="Remove"><XI width={15} height={15} /></button></td>
             </tr>
           ))}
         </tbody>
@@ -99,7 +100,7 @@ function Testimonials({ value = [], onChange }) {
           <div className="row">
             <input className="input" placeholder="Name" value={t.name} onChange={(e) => set(i, "name", e.target.value)} />
             <select className="select" style={{ width: 90 }} value={t.rating} onChange={(e) => set(i, "rating", Number(e.target.value))}>{[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n}★</option>)}</select>
-            <button type="button" className="btn btn-danger btn-sm" onClick={() => onChange(value.filter((_, x) => x !== i))}>✕</button>
+            <button type="button" className="btn btn-danger btn-sm" onClick={() => onChange(value.filter((_, x) => x !== i))} aria-label="Remove"><XI width={15} height={15} /></button>
           </div>
           <textarea className="textarea mt-8" rows={2} placeholder="Quote" value={t.text} onChange={(e) => set(i, "text", e.target.value)} />
         </div>
