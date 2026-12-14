@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import Carousel from "@/components/Carousel";
 import ProductCard from "@/components/ProductCard";
+import Testimonials from "@/components/Testimonials";
 import { useStore } from "@/components/StoreProvider";
 import { ArrowIcon, CopyIcon } from "@/components/Icons";
 import { img, inr } from "@/lib/format";
@@ -18,7 +19,7 @@ const EYEBROW = {
 
 function Head({ s, eyebrow }) {
   return (
-    <div className="section-head">
+    <div className="section-head" data-reveal="stagger">
       <small className="eyebrow">{eyebrow ?? EYEBROW[s.type]}</small>
       <h2>{s.title}</h2>
       <span className="ornament" aria-hidden="true"><i /></span>
@@ -29,7 +30,7 @@ function Head({ s, eyebrow }) {
 
 function ViewAll({ href, children = "View all" }) {
   return (
-    <div className="view-all-row">
+    <div className="view-all-row" data-reveal>
       <Link href={href} className="text-link">{children}</Link>
     </div>
   );
@@ -38,7 +39,7 @@ function ViewAll({ href, children = "View all" }) {
 function Spotlight({ s, href }) {
   return (
     <div className={`spotlight ${s.flip ? "flip" : ""}`}>
-      <Link href={href} className="spot-cover">
+      <Link href={href} className="spot-cover" data-reveal="wipe">
         <img src={img(s.cover, 900)} alt="" loading="lazy" />
         <span className="spot-text">
           <small className="eyebrow">{s.sort === "newest" ? "Just in" : "The collection"}</small>
@@ -98,15 +99,15 @@ function CollectionsSection({ s }) {
   const tiles = s.collections.slice(0, 6);
   return (
     <div className="cat-split">
-      <div className="cat-intro">
+      <div className="cat-intro" data-reveal="stagger">
         <small className="eyebrow">{EYEBROW.collections}</small>
         <h2>{s.title}</h2>
         <p>{s.subtitle || "Jewellery, keepsakes and hampers, chosen for every celebration."}</p>
         <Link href="/collections/all" className="btn-line">All categories</Link>
       </div>
       <div className="cat-grid">
-        {tiles.map((c) => (
-          <Link key={c._id} href={`/collections/${c.slug}`} className="cat-tile">
+        {tiles.map((c, i) => (
+          <Link key={c._id} href={`/collections/${c.slug}`} className="cat-tile" data-reveal style={{ "--d": `${i * 80}ms` }}>
             <span className="cat-img"><img src={img(c.image, 500)} alt="" loading="lazy" /></span>
             <span className="cat-name">{c.title}</span>
           </Link>
@@ -128,8 +129,8 @@ export function OfferCards({ offers }) {
   };
   return (
     <div className="offer-grid">
-      {offers.map((o) => (
-        <div key={o._id} className="offer-card" style={o.color ? { "--offer": o.color } : undefined}>
+      {offers.map((o, i) => (
+        <div key={o._id} className="offer-card" data-reveal style={{ "--d": `${i * 90}ms`, ...(o.color ? { "--offer": o.color } : null) }}>
           <small className="eyebrow">Enjoy</small>
           <h3>{o.title}</h3>
           <p>{o.subtitle}</p>
@@ -157,7 +158,7 @@ export default function HomeSections({ sections, offers, banners, testimonials }
       body = (
         <div style={{ display: "grid", gap: 16 }}>
           {strips.map((b) => (
-            <Link key={b._id} href={b.link || "/collections/all"} className="strip-banner"><img src={img(b.image, 1600)} alt={b.title || "Offer banner"} /></Link>
+            <Link key={b._id} href={b.link || "/collections/all"} className="strip-banner" data-reveal="wipe"><img src={img(b.image, 1600)} alt={b.title || "Offer banner"} /></Link>
           ))}
         </div>
       );
@@ -165,15 +166,7 @@ export default function HomeSections({ sections, offers, banners, testimonials }
       body = (
         <>
           <Head s={s} />
-          <div className="testimonials">
-            {testimonials.map((t, i) => (
-              <figure className="quote" key={i}>
-                <div className="stars" aria-label={`${t.rating} out of 5`}>{"★".repeat(t.rating)}</div>
-                <blockquote>“{t.text}”</blockquote>
-                <figcaption>{t.name}</figcaption>
-              </figure>
-            ))}
-          </div>
+          <Testimonials items={testimonials} />
         </>
       );
     if (!body) return null;

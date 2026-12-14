@@ -75,7 +75,7 @@ export default function AdminShell({ siteName, children }) {
     <div className={`admin ${open ? "nav-open" : ""}`}>
       <aside className="admin-side" aria-label="Admin navigation">
         <div className="as-brand">
-          <span className="logo-mark">{initials(siteName)}</span>
+          <span className="logo-mark"><img src="/logo-mark.png" alt="" /></span>
           <div>
             <b>{siteName}</b>
             <small>Store admin</small>

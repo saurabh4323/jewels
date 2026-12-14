@@ -15,8 +15,11 @@ const NAV_VISIBLE = 7; // categories shown in the menu row; the rest go under "M
 export function Logo({ name }) {
   return (
     <Link href="/" className="logo" aria-label={`${name} home`}>
-      <span className="logo-text">{name}</span>
-      <small>Jewellery · Gifts</small>
+      <img className="logo-mark-img" src="/logo-mark.png" alt="" width="252" height="240" />
+      <span className="logo-word">
+        <img src="/logo-word.png" alt={name} width="553" height="120" />
+        <small>Jewelry</small>
+      </span>
     </Link>
   );
 }
@@ -189,14 +192,16 @@ export default function Header({ settings, menu }) {
         <div className="container header-main">
           <div className="h-left">
             <button className="h-icon only-sm" onClick={() => setDrawer(true)} aria-label="Open menu"><MenuIcon /></button>
-            <div className="only-lg"><SearchBox /></div>
-            <button className="deliver only-lg" onClick={() => setShowLoc(true)}>
+            <Logo name={settings.siteName} />
+          </div>
+
+          <div className="h-mid only-lg">
+            <SearchBox />
+            <button className="deliver" onClick={() => setShowLoc(true)}>
               <PinIcon width={17} height={17} />
               <span>{pincode ? <>Deliver to <b>{pincode}</b></> : "Set delivery pincode"}</span>
             </button>
           </div>
-
-          <Logo name={settings.siteName} />
 
           <nav className="h-right" aria-label="Account and cart">
             <button className="h-icon only-sm" onClick={() => setMobileSearch((s) => !s)} aria-label="Search" aria-expanded={mobileSearch}><SearchIcon width={21} height={21} /></button>

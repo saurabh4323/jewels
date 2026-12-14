@@ -4,8 +4,8 @@ import "./globals.css";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: { default: "House of Jewels | Jewellery & Gifts", template: "%s | House of Jewels" },
-  description: "House of Jewels: jewellery, personalised gifts and hampers for every occasion.",
+  title: { default: "Hojsy Jewelry | Jewellery & Gifts", template: "%s | Hojsy Jewelry" },
+  description: "Hojsy Jewelry: jewellery, personalised gifts and hampers for every occasion.",
   robots: { index: false, follow: false },
 };
 
