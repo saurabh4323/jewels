@@ -54,7 +54,7 @@ export default function Footer({ settings, pages, menu }) {
         </div>
         <div className="container footer-grid">
           <div className="f-brand">
-            <Link href="/" className="f-logo">{settings.siteName}</Link>
+            <Link href="/" className="f-logo" aria-label={`${settings.siteName} home`}><img src="/logo-mark.png" alt="" width="252" height="240" /><img src="/logo-word.png" alt={settings.siteName} width="553" height="120" /></Link>
             <p>{settings.tagline || "Jewellery, personalised gifts and hampers for every occasion."}</p>
             <p className="f-contact">
               {settings.address && <span>{settings.address}</span>}

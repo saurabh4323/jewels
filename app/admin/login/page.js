@@ -7,11 +7,10 @@ export const metadata = { title: "Admin Login" };
 
 export default async function AdminLogin() {
   const settings = await getSettings();
-  const initials = String(settings.siteName || "A").split(/\s+/).filter((w) => /^[A-Z0-9]/.test(w)).map((w) => w[0]).join("").slice(0, 2).toUpperCase() || "A";
   return (
     <div className="admin-login">
       <aside className="al-art">
-        <div className="row"><span className="logo-mark">{initials}</span><b style={{ fontSize: 18 }}>{settings.siteName}</b></div>
+        <div className="row"><span className="logo-mark"><img src="/logo-mark.png" alt="" /></span><b style={{ fontSize: 18 }}>{settings.siteName}</b></div>
         <div>
           <h2>Run your store from one calm place.</h2>
           <p>Products, banners, offers and orders, all in the admin panel.</p>
