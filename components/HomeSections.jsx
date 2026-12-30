@@ -102,7 +102,7 @@ function CollectionsSection({ s }) {
       <div className="cat-intro" data-reveal="stagger">
         <small className="eyebrow">{EYEBROW.collections}</small>
         <h2>{s.title}</h2>
-        <p>{s.subtitle || "Jewellery, keepsakes and hampers, chosen for every celebration."}</p>
+        <p>{s.subtitle || "Jewellery, bangles and sarees, chosen for every celebration."}</p>
         <Link href="/collections/all" className="btn-line">All categories</Link>
       </div>
       <div className="cat-grid">

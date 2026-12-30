@@ -9,16 +9,15 @@ import {
 } from "@/components/Icons";
 import { img, inr } from "@/lib/format";
 
-const PLACEHOLDERS = ["Earrings", "Rings", "Birthday hamper", "Gifts for her", "Bracelets", "Keychain"];
+const PLACEHOLDERS = ["Bridal set", "Bangle box", "Earrings", "Choker", "Saree", "Bracelet"];
 const NAV_VISIBLE = 7; // categories shown in the menu row; the rest go under "More"
 
 export function Logo({ name }) {
   return (
     <Link href="/" className="logo" aria-label={`${name} home`}>
-      <img className="logo-mark-img" src="/logo-mark.png" alt="" width="252" height="240" />
+      <img className="logo-mark-img" src="/logo-mark.png" alt="" width="372" height="360" />
       <span className="logo-word">
-        <img src="/logo-word.png" alt={name} width="553" height="120" />
-        <small>Jewelry</small>
+        <img src="/logo-word.png" alt={name} width="574" height="130" />
       </span>
     </Link>
   );
